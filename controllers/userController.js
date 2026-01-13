@@ -29,43 +29,17 @@ exports.createUser = async (req, res) => {
 };
 
 
-// GET ALL USERS
-exports.getAllUsers = async (req, res) => {
+// GET USER BY EMAIL
+exports.getUserByEmail = async (req, res) => {
   try {
-    const users = await User.find();
+    const { email } = req.params;
 
-    res.status(200).json({
-      success: true,
-      count: users.length,
-      data: users,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch users",
-    });
-  }
-};
-
-//  GET SINGLE USER
-
-exports.getUserById = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid user ID",
-      });
-    }
-
-    const user = await User.findById(id);
+    const user = await User.findOne({ email });
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        message: "User not found with this email",
       });
     }
 
@@ -81,35 +55,29 @@ exports.getUserById = async (req, res) => {
   }
 };
 
-// UPDATE USER
+// UPDATE USER By EMAIL
 
-exports.updateUser = async (req, res) => {
+exports.updateUserByEmail = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { email } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid user ID",
-      });
-    }
+    const user = await User.findOneAndUpdate(
+      { email },
+      req.body,
+      { new: true, runValidators: true }
+    );
 
-    const updatedUser = await User.findByIdAndUpdate(id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-
-    if (!updatedUser) {
+    if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        message: "User not found with this email",
       });
     }
 
     res.status(200).json({
       success: true,
       message: "User updated successfully",
-      data: updatedUser,
+      data: user,
     });
   } catch (error) {
     res.status(400).json({
@@ -119,25 +87,18 @@ exports.updateUser = async (req, res) => {
   }
 };
 
+
 //  DELETE USER
-
-exports.deleteUser = async (req, res) => {
+exports.deleteUserByEmail = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { email } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid user ID",
-      });
-    }
+    const user = await User.findOneAndDelete({ email });
 
-    const deletedUser = await User.findByIdAndDelete(id);
-
-    if (!deletedUser) {
+    if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        message: "User not found with this email",
       });
     }
 
